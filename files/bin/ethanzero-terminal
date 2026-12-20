@@ -1,0 +1,4 @@
+#!/bin/sh
+command -v wvkbd-mobintl >/dev/null && { wvkbd-mobintl -L 170 & KB=$!; }
+foot
+[ -n "$KB" ] && kill "$KB" 2>/dev/null

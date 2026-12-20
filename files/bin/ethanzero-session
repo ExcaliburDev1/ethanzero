@@ -1,0 +1,24 @@
+#!/bin/sh
+# Keeps the EthanZero launcher running inside its labwc session.
+# If a new version crashes 3 times in a row right after starting, it rolls
+# back to the previous version automatically.
+export SDL_VIDEODRIVER=wayland SDL_VIDEO_WAYLAND_WMCLASS=ethanzero
+ROOT=/opt/ethanzero
+rm -f /tmp/ethanzero-exit
+fails=0
+while [ ! -f /tmp/ethanzero-exit ]; do
+  start=$(date +%s)
+  python3 "$ROOT/current/ethanzero.py"
+  code=$?
+  if [ "$code" -ne 0 ] && [ "$code" -ne 3 ] && [ $(( $(date +%s) - start )) -lt 10 ]; then
+    fails=$((fails + 1))
+  else
+    fails=0
+  fi
+  if [ "$fails" -ge 3 ] && [ -L "$ROOT/previous" ]; then
+    ln -sfn "$(readlink "$ROOT/previous")" "$ROOT/current.new" && mv -T "$ROOT/current.new" "$ROOT/current"
+    rm -f "$ROOT/previous"
+    fails=0
+  fi
+  sleep 1
+done

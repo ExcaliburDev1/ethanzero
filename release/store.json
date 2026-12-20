@@ -1,0 +1,4 @@
+{
+  "_about": "Free games for the EthanZero Store. Add entries like the example below (only games you're allowed to share). Each needs name, system (nes, snes, gb, gbc, gba, genesis, sms, pce), file, an https url, and optionally sha256 and desc. A store.json on your update server is added to this list.",
+  "games": []
+}

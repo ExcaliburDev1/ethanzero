@@ -1,0 +1,26 @@
+#!/bin/sh
+# VNC server for the EthanZero screen. Started by the EthanZero session, so
+# VNC shows (and lets you tap) exactly what's on the handheld.
+# Log in from RealVNC Viewer with your Pi username and password.
+CFG="$HOME/.config/ethanzero/wayvnc"
+mkdir -p "$CFG"
+exec >>"$CFG/wayvnc.log" 2>&1
+echo "$(date) starting (WAYLAND_DISPLAY=$WAYLAND_DISPLAY)"
+WAYVNC="$(command -v wayvnc || ls /usr/bin/wayvnc /usr/sbin/wayvnc 2>/dev/null | head -1)"
+if [ -z "$WAYVNC" ]; then
+  echo "wayvnc is not installed. Run: sudo apt install wayvnc"
+  exit 0
+fi
+[ -f "$CFG/rsa_key.pem" ] || ssh-keygen -q -m pem -t rsa -b 2048 -N "" -f "$CFG/rsa_key.pem"
+cat > "$CFG/config" <<CONF
+address=0.0.0.0
+port=5900
+enable_auth=true
+enable_pam=true
+rsa_private_key_file=$CFG/rsa_key.pem
+CONF
+while true; do
+  "$WAYVNC" -C "$CFG/config"
+  echo "$(date) wayvnc exited with code $?"
+  sleep 3
+done

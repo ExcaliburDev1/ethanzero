@@ -1,0 +1,16 @@
+#!/bin/sh
+# Internet. NetSurf is light enough for the Zero 2 W's 512 MB of memory;
+# Chromium is only used if NetSurf isn't installed (and is limited hard).
+URL="${1:-https://html.duckduckgo.com/html/}"
+command -v wvkbd-mobintl >/dev/null && { wvkbd-mobintl -L 150 & KB=$!; }
+if command -v netsurf-gtk3 >/dev/null; then
+  netsurf-gtk3 "$URL"
+elif command -v netsurf-gtk >/dev/null; then
+  netsurf-gtk "$URL"
+else
+  chromium --ozone-platform=wayland --no-first-run --start-maximized \
+    --single-process --renderer-process-limit=1 --disable-gpu \
+    --js-flags=--max-old-space-size=96 --disable-features=Translate,MediaRouter \
+    --touch-events=enabled "$URL"
+fi
+[ -n "$KB" ] && kill "$KB" 2>/dev/null

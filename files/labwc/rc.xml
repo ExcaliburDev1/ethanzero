@@ -1,0 +1,19 @@
+<?xml version="1.0"?>
+<!-- EthanZero session only (labwc -C ~/.config/ethanzero/labwc). Your normal desktop config is untouched. -->
+<labwc_config>
+  <core><decoration>server</decoration><gap>0</gap></core>
+  <theme><cornerRadius>0</cornerRadius></theme>
+  <!-- Map the PiScreen's resistive touch panel to the PiScreen output -->
+  <touch deviceName="ADS7846 Touchscreen" mapToOutput="SPI-1" mouseEmulation="no" />
+  <windowRules>
+    <!-- Games live in the top half (the DS "top screen") and stay above the launcher -->
+    <windowRule identifier="*retroarch*" serverDecoration="no">
+      <action name="ResizeTo" width="320" height="240" />
+      <action name="MoveTo" x="0" y="0" />
+      <action name="ToggleAlwaysOnTop" />
+    </windowRule>
+    <windowRule identifier="ethanzero" serverDecoration="no" />
+    <windowRule identifier="*chromium*"><action name="Maximize" /></windowRule>
+    <windowRule identifier="foot"><action name="Maximize" /></windowRule>
+  </windowRules>
+</labwc_config>

@@ -1,0 +1,5 @@
+#!/bin/sh
+# Wi-Fi picker (NetworkManager's nmtui) with an on-screen keyboard.
+command -v wvkbd-mobintl >/dev/null && { wvkbd-mobintl -L 170 & KB=$!; }
+foot -e nmtui
+[ -n "$KB" ] && kill "$KB" 2>/dev/null
