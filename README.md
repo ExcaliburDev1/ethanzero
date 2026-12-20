@@ -1,0 +1,2 @@
+# ethanzero
+EthanZero gaming console
