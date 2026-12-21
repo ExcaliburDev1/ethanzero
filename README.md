@@ -94,8 +94,10 @@ music on/off, Settings and Power.
   Snake (steer with the touch pad). Best scores are saved.
 * **Card art:** put a picture next to a game with the same name, e.g. `Zelda.gba` and
   `Zelda.png`, and it shows on the card.
-* **Store:** installs or removes emulators and the web browser, plus free games listed in
-  `store.json` (in the launcher folder, or on your update server).
+* **Store:** 60 free homebrew games (Game Boy, Game Boy Color, NES and GBA), plus emulators
+  and the web browser. "Get all games" downloads every game at once. Drag a long list with
+  your finger to scroll. Every game's maker allows sharing it: see [GAMES.md](GAMES.md) for
+  each license and source. The list lives in `launcher/store.json`.
 * **Bluetooth:** pair AirPods or a speaker; sound switches to them automatically.
   Bluetooth and Wi-Fi share one radio on the Zero 2 W, so sound can stutter while
   downloading.

@@ -1339,7 +1339,7 @@ class App(ezhome.HomeMixin, ezgames.GamesMixin):
     ROWS = 5
 
     def list_buttons(self, on_pick):
-        self.list_pick = on_pick
+        self.list_pick, self.list_scene = on_pick, self.scene
         if self.list_sel < self.list_top:
             self.list_top = self.list_sel
         if self.list_sel >= self.list_top + self.ROWS:
@@ -1588,6 +1588,8 @@ class App(ezhome.HomeMixin, ezgames.GamesMixin):
                 else:
                     self.on_tap(start)
             return
+        if self.list_drag_pointer(kind, pos):
+            return
         if self.scene == "playing":
             self.pad_pointer(kind, pos)
         elif self.scene == "calibrate" and is_touch:
@@ -1595,6 +1597,33 @@ class App(ezhome.HomeMixin, ezgames.GamesMixin):
                 self.calib_tap((pos[0] / W, pos[1] / H))
         elif kind == "down":
             self.on_tap(pos)
+
+    def list_drag_pointer(self, kind, pos):
+        """Drag a long list up/down with a finger; a short tap still picks a row."""
+        drag = getattr(self, "list_drag", None)
+        if kind == "down":
+            self.list_drag = None
+            if (getattr(self, "list_scene", None) == self.scene and len(self.list_items) > self.ROWS
+                    and BY <= pos[1] < BY + 6 + self.ROWS * 39):
+                self.list_drag = {"start": pos, "top": self.list_top, "moved": False}
+                return True
+            return False
+        if not drag:
+            return False
+        dy = pos[1] - drag["start"][1]
+        if kind == "move":
+            if abs(dy) > 10:
+                drag["moved"] = True
+            if drag["moved"]:
+                top = max(0, min(len(self.list_items) - self.ROWS, drag["top"] - round(dy / 39)))
+                if top != self.list_top:
+                    self.list_top = top
+                    self.list_sel = max(top, min(top + self.ROWS - 1, self.list_sel))
+        elif kind == "up":
+            self.list_drag = None
+            if not drag["moved"]:
+                self.on_tap(drag["start"])
+        return True
 
     def run(self):
         while True:

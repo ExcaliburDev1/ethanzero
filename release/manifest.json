@@ -1,6 +1,6 @@
 {
-  "version": "1.5.0",
-  "url": "https://raw.githubusercontent.com/ExcaliburDev1/ethanzero/main/release/ethanzero-1.5.0.tar.gz",
-  "sha256": "3e44515b2ba7364fc0fe16604cf4a094375d08d5bace84af2a5ed70afec64e83",
-  "notes": "New: Doodle, Bounce, Memory and Snake. Automatic updates from GitHub."
+  "version": "1.6.0",
+  "url": "https://raw.githubusercontent.com/ExcaliburDev1/ethanzero/main/release/ethanzero-1.6.0.tar.gz",
+  "sha256": "67dc0cbf4fb0161b1ee6ee900f45e46ee3d2a16ecd9190d93804d78f84443003",
+  "notes": "60 free games in the Store, Get all games, drag to scroll lists."
 }

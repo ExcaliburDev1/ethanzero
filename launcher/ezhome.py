@@ -527,11 +527,21 @@ class HomeMixin:
                     catalog += json.loads(r.read().decode()).get("games", [])
             except Exception:
                 pass
+        seen = set()
+        games = []
         for g in catalog:
             if not all(k in g for k in ("name", "system", "url", "file")) or g["system"] not in self.SYSTEMS:
                 continue
+            if (g["system"], g["file"]) in seen:  # same game in the built-in and server lists
+                continue
+            seen.add((g["system"], g["file"]))
             have = (self.ROMS / g["system"] / g["file"]).exists()
-            items.append((g["name"], ("store", "game", g, have)))
+            games.append((g["name"], ("store", "game", g, have)))
+        missing = [v[2] for _, v in games if not v[3]]
+        if len(missing) > 1:
+            items.append((f"Get all games ({len(missing)})",
+                          ("store", "all", {"games": missing, "desc": f"Downloads all {len(missing)} free games"}, False)))
+        items += games
         installed = self.installed_packages([p for p, *_ in self.STORE_APPS])
         for pkg, name, desc, kind in self.STORE_APPS:
             items.append((name, ("store", kind, {"pkg": pkg, "name": name, "desc": desc}, pkg in installed)))
@@ -547,9 +557,12 @@ class HomeMixin:
         if self.list_items and not self.busy:
             _, kind, item, have = self.list_items[self.list_sel][1]
             desc = item.get("desc") or (self.SYSTEMS[item["system"]][0] + " game" if kind == "game" else "")
-            what = {"game": "Free game", "emu": "Emulator", "app": "App"}[kind]
-            self.draw_top_message("Store", [desc, "", "Installed - tap again to remove" if have else "Tap again to get it"],
-                                  big=what)
+            what = {"game": "Free game", "emu": "Emulator", "app": "App", "all": "All games"}[kind]
+            lines = [desc]
+            if kind == "game" and item.get("by"):
+                lines.append("by " + item["by"])
+            lines += ["Installed - tap again to remove" if have else "Tap again to get it"]
+            self.draw_top_message("Store", lines, big=what)
         else:
             self.draw_top_message("Store", ["Free games, emulators", "and apps."], big="Store")
 
@@ -566,22 +579,39 @@ class HomeMixin:
     def store_pick(self, value):
         _, kind, item, have = value
 
+        def fetch(g):
+            if not g["url"].startswith("https://"):
+                raise RuntimeError("That download isn't secure (needs https)")
+            req = urllib.request.Request(g["url"], headers={"User-Agent": "EthanZero-store"})
+            with urllib.request.urlopen(req, timeout=60) as r:
+                data = r.read()
+            if g.get("sha256") and hashlib.sha256(data).hexdigest() != g["sha256"].lower():
+                raise RuntimeError(f"{g['name']} was damaged. Try again.")
+            dest = self.ROMS / g["system"] / g["file"]
+            dest.parent.mkdir(parents=True, exist_ok=True)
+            dest.write_bytes(data)
+
         def job(progress):
+            if kind == "all":
+                failed = []
+                for n, g in enumerate(item["games"], 1):
+                    progress(f"Getting {n} of {len(item['games'])}: {g['name']}")
+                    try:
+                        fetch(g)
+                    except Exception:
+                        failed.append(g["name"])
+                self.refresh_cards()
+                got = len(item["games"]) - len(failed)
+                if failed:
+                    return f"Got {got} games. {len(failed)} didn't download, try again later."
+                return f"Got {got} games! They're on the home menu."
             if kind == "game":
                 dest = self.ROMS / item["system"] / item["file"]
                 if have:
                     dest.unlink()
                     return f"Removed {item['name']}"
-                if not item["url"].startswith("https://"):
-                    raise RuntimeError("That download isn't secure (needs https)")
                 progress(f"Downloading {item['name']}...")
-                req = urllib.request.Request(item["url"], headers={"User-Agent": "EthanZero-store"})
-                with urllib.request.urlopen(req, timeout=60) as r:
-                    data = r.read()
-                if item.get("sha256") and hashlib.sha256(data).hexdigest() != item["sha256"].lower():
-                    raise RuntimeError("Download was damaged. Try again.")
-                dest.parent.mkdir(parents=True, exist_ok=True)
-                dest.write_bytes(data)
+                fetch(item)
                 self.refresh_cards()
                 return f"Got {item['name']}! It's on the home menu."
             pkg = item["pkg"]
